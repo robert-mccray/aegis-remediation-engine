@@ -1,0 +1,38 @@
+name: Aegis IaC Auto-Remediation
+
+on:
+  pull_request:
+    paths:
+    - '**/*.tf' # Only trigger when Terraform files change
+
+jobs:
+  scan-and-remediate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR Code
+        uses: actions/checkout@v3
+
+      - name: Checkout PR Code
+        id: checkov
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: ./
+          framework: terraform
+          soft_fail: true # We want the pipeline to continue so AI can fix it!
+
+      - name: Trigger Aegis AI Engine
+        if: steps.checkov.outputs.failed_checks > 0
+        run: |
+          echo "Security violations detected. Triggering local AI remediation worker..."
+          python aegis.py --file bad_infra.tf --violations checkov_results.json
+
+        name: Post AI Fix as PR Comment (Human-in-the-Loop)
+        uses: actions/github-script@v6
+        with:
+          script: |
+            github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: " **Aegis AI:** I detected compliance violations in this Terraform code. Please review the suggested WORM/HTTPS WAF fixes attached."
+            })

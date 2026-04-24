@@ -14,10 +14,8 @@ resource "azurerm_storage_account" "example" {
   account_tier             = "Standard"
   account_replication_type = "LRS"
 
-  default_access_policy = azurerm_storage_account_default_access_policy.enable_https_traffic_only(true)
-}
-
-resource "azurerm_storage_account_default_access_policy" "example" {
-  storage_account_name = azurerm_storage_account.example.name
-  enable_https_traffic_only = true
+  default_action = "Deny"
+  blob_properties {
+    allow_untrusted_networks = false
+  }
 }

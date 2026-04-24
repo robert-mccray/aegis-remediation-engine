@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aegis-quarantine-rogue-analytics
+  namespace: production
+  labels:
+    managed-by: aegis-remediation-engine
+    action: automated-quarantine
+spec:
+  podSelector:
+    matchLabels:
+      app: rogue-analytics
+  policyTypes:
+  - Egress
+  - Ingress
+  # Empty ingress and egress arrays implicitly DENY ALL traffic, 
+  # severing the pod from the network while keeping it alive for forensics.
+  ingress: []
+  egress: []
+
+
+
+
+
+
+  
